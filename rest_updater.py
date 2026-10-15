@@ -19,6 +19,7 @@ influx_api = influx_client.write_api(write_options=SYNCHRONOUS)
 
 
 def rest_updater():
+    print('Starting REST updater loop')
     while True:
         try:
             if globals.vm is None:
@@ -26,8 +27,11 @@ def rest_updater():
                 time.sleep(60)
                 continue
             # Request vehicle info
+            print('Requesting vehicle info from API')
             globals.vm.check_and_refresh_token()
+            print('Updating all vehicles with cached state')
             globals.vm.update_all_vehicles_with_cached_state()
+            print('Checking if any vehicles are available')
             if not globals.vm.vehicles:
                 print('No vehicles found for this account!')
                 time.sleep(60)
