@@ -12,6 +12,7 @@ globals.vm = VehicleManager(
 )
 
 def create_vehicle_map(width=600, height=600, zoom=13):
+    lat, lon = globals.vehicle_pos_num
     fig = px.scatter_map(
         globals.vehicle_pos,
         lat='latitude',
@@ -22,8 +23,11 @@ def create_vehicle_map(width=600, height=600, zoom=13):
         width=width,
         height=height,
         zoom=zoom,
+        # Plotly does not center on the car by itself: without this the map shows the sea at 0, 0
+        center=None if None in (lat, lon) else dict(lat=lat, lon=lon),
     )
-    fig.update_layout(margin=dict(l=0, r=0, t=0, b=0))
+    # The figure is replaced every 10 s; uirevision keeps the user's zoom and position until the car moves
+    fig.update_layout(margin=dict(l=0, r=0, t=0, b=0), uirevision=f'{lat},{lon}')
     return fig
 
 
