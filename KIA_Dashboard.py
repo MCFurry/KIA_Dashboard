@@ -7,6 +7,7 @@ from dash import dcc, html
 from flask import Flask
 
 import globals
+import login
 from calendar_widget_component import (
     calendar_background_scheduler,
     get_calendar_layout,
@@ -16,6 +17,7 @@ from main_widget_components import get_main_layout, register_main_callbacks
 from rest_updater import rest_updater
 
 server = Flask(__name__)
+login.protect(server)
 
 ############################## Create Dash app ##############################
 external_stylesheets = ['https://codepen.io/chriddyp/pen/bWLwgP.css']
@@ -27,11 +29,6 @@ app = dash.Dash(
     prevent_initial_callbacks='initial_duplicate',
 )
 app.title = f'{globals.LICENSE_PLATE} car status'
-
-# auth = dash_auth.BasicAuth(
-#     app,
-#     VALID_USERNAME_PASSWORD_PAIRS
-# )
 
 # Layout
 app.layout = html.Div(
