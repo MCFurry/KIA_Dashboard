@@ -4,7 +4,7 @@ RUN pip install \
     dash-auth \
     dash-daq \
     flask \
-    hyundai-kia-connect-api \
+    hyundai-kia-connect-api==4.50.0 \
     influxdb-client \
     pytz \
     pandas \

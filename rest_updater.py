@@ -135,7 +135,14 @@ def rest_updater():
                     .field('total_power_consumed', car.total_power_consumed)
                     .field('total_power_regenerated', car.total_power_regenerated)
                     .field('power_consumption_30d', car.power_consumption_30d)
-                    .field('ev_battery_percentage', car.ev_battery_percentage)
+                    # Always a float: the API sends whole numbers and decimals, InfluxDB accepts one type.
+                    # Replaces ev_battery_percentage, which has both types in its history.
+                    .field(
+                        'ev_battery_soc_percentage',
+                        None
+                        if car.ev_battery_percentage is None
+                        else float(car.ev_battery_percentage),
+                    )
                     .field('ev_battery_soh_percentage', car.ev_battery_soh_percentage)
                     .field('ev_battery_is_charging', car.ev_battery_is_charging)
                     .field('ev_battery_is_plugged_in', car.ev_battery_is_plugged_in)
