@@ -51,7 +51,8 @@ def rest_updater():
             print(f'Latest soh found: {globals.battery_soh_num}')
             globals.battery_12v_soc = car.car_battery_percentage
             globals.battery_range_num = car.ev_driving_range
-            globals.charging_busy = bool(car.ev_battery_is_plugged_in)
+            globals.plugged_in = bool(car.ev_battery_is_plugged_in)
+            globals.charging_busy = bool(car.ev_battery_is_charging)
             globals.mileage_num = car.odometer
             globals.vehicle_pos_num[0] = car.location_latitude
             globals.vehicle_pos_num[1] = car.location_longitude
@@ -68,7 +69,8 @@ def rest_updater():
             )
             globals.vehicle_pos['latitude'] = globals.vehicle_pos_num[0]
             globals.vehicle_pos['longitude'] = globals.vehicle_pos_num[1]
-            globals.outside_temp = car.air_temperature
+            globals.climate_temp = car.air_temperature
+            globals.outside_temp = car.outside_temperature
             globals.airo_status = bool(car.air_control_is_on)
 
             # Put interesting data in influxDb IF new data is here

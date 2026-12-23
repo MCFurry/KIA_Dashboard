@@ -65,20 +65,26 @@ def get_main_layout(prefix='main'):
             html.Div(
                 [
                     daq.Indicator(
-                        id=f'{prefix}-charging-indicator',
-                        label='Charging status',
+                        id=f'{prefix}-plugged-in-indicator',
+                        label='Not plugged in',
                         size=25,
                         value=False,
                         style={'display': 'table-cell'},
                     ),
                 ],
-                style={'display': 'inline-block'},
+                style={'display': 'inline-block', 'marginRight': '2em'},
             ),
             html.Div(
-                id=f'{prefix}-dummy-spacer',
-                children='___',
-                style={'display': 'inline-block'},
-                hidden=True,
+                [
+                    daq.Indicator(
+                        id=f'{prefix}-charging-indicator',
+                        label='Not charging',
+                        size=25,
+                        value=False,
+                        style={'display': 'table-cell'},
+                    ),
+                ],
+                style={'display': 'inline-block', 'marginRight': '2em'},
             ),
             html.Div(
                 [
@@ -92,7 +98,7 @@ def get_main_layout(prefix='main'):
                 ],
                 style={'display': 'inline-block'},
             ),
-            html.H4('Outside temperature:'),
+            html.H4('Climate set to:'),
             html.Div(id=f'{prefix}-temperature-txt', style=dict(height='3pc', overflow='auto')),
             html.H4('Car Odometer:'),
             daq.LEDDisplay(
@@ -160,6 +166,8 @@ def register_main_callbacks(app, prefix='main'):
             dash.dependencies.Output(f'{prefix}-battery-soh', 'value'),
             dash.dependencies.Output(f'{prefix}-12v-soc', 'value'),
             dash.dependencies.Output(f'{prefix}-range-txt', 'children'),
+            dash.dependencies.Output(f'{prefix}-plugged-in-indicator', 'value'),
+            dash.dependencies.Output(f'{prefix}-plugged-in-indicator', 'label'),
             dash.dependencies.Output(f'{prefix}-charging-indicator', 'value'),
             dash.dependencies.Output(f'{prefix}-charging-indicator', 'label'),
         ],
@@ -167,12 +175,15 @@ def register_main_callbacks(app, prefix='main'):
     )
     def update_soc(input_value):
         range_txt = f'Remaining range: {globals.battery_range_num} km'
-        charging_txt = 'Charging in progress' if globals.charging_busy else 'Charger disconnected'
+        plugged_in_txt = 'Plugged in' if globals.plugged_in else 'Not plugged in'
+        charging_txt = 'Charging' if globals.charging_busy else 'Not charging'
         return (
             globals.battery_soc_num,
             globals.battery_soh_num,
             globals.battery_12v_soc,
             range_txt,
+            globals.plugged_in,
+            plugged_in_txt,
             globals.charging_busy,
             charging_txt,
         )
@@ -190,7 +201,13 @@ def register_main_callbacks(app, prefix='main'):
         dash.dependencies.Input(f'{prefix}-interval-component', 'n_intervals'),
     )
     def update_aux(input_value):
-        return globals.airo_status, f'{globals.outside_temp} °C'
+        if globals.climate_temp is not None:
+            temp_txt = f'{globals.climate_temp} °C'
+        else:
+            temp_txt = 'Unknown' if globals.airo_status else 'Off'
+        if globals.outside_temp is not None:
+            temp_txt += f' (outside: {globals.outside_temp} °C)'
+        return globals.airo_status, temp_txt
 
     @app.callback(
         dash.dependencies.Output(f'{prefix}-airco-output', 'children'),
